@@ -1,0 +1,22 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DELETE ou TRUNCATE : quelle différence ? (SQL Server) – Blog ELOA</title>
+<meta name="description" content="DELETE ou TRUNCATE en SQL Server : filtre, journalisation, triggers, identité, rollback. Les différences expliquées simplement avec exemples.">
+<style>body{margin:0;font-family:system-ui,sans-serif;color:#1B2550;background:#F6F1EA;line-height:1.65}
+.nav{background:#14172d;color:#fff;padding:16px 5vw}.nav a{color:#fff;text-decoration:none;font-weight:800;font-size:22px}.nav i{color:#E4572E;font-style:normal}
+main{max-width:760px;margin:auto;padding:30px 5vw}h1{font-size:34px;line-height:1.2}.tag{color:#E4572E;font-weight:800;font-size:13px}
+pre{background:#14172d;color:#9ef;padding:14px;border-radius:10px;overflow:auto}table{border-collapse:collapse;width:100%}td,th{border:1px solid #ddd;padding:8px}th{background:#1B2550;color:#fff}
+.cta{background:#1B2550;color:#fff;padding:20px;border-radius:14px;margin-top:30px}.cta a{color:#E4572E;font-weight:800}</style></head><body>
+<div class="nav"><a href="../">ELOA<i>.</i> Blog</a></div><main>
+<div class="tag">SQL SERVER</div><h1>DELETE ou TRUNCATE : quelle différence ?</h1>
+<p>Les deux vident une table, mais pas de la même façon. Voici ce qu'il faut savoir, en production comme en entretien.</p>
+<h2>DELETE : ligne par ligne</h2><pre>DELETE FROM Commandes WHERE annee = 2020;</pre>
+<p>DELETE supprime les lignes une par une. On peut <b>filtrer avec WHERE</b>, les <b>triggers</b> se déclenchent, et chaque ligne est écrite dans le journal de transactions.</p>
+<h2>TRUNCATE : tout d'un coup</h2><pre>TRUNCATE TABLE Commandes;</pre>
+<p>TRUNCATE vide <b>toute</b> la table en libérant les pages de données. C'est beaucoup plus rapide, mais <b>pas de WHERE</b>, pas de trigger, et le compteur IDENTITY repart à sa valeur de départ.</p>
+<h2>Le résumé</h2><table><tr><th></th><th>DELETE</th><th>TRUNCATE</th></tr>
+<tr><td>Filtre WHERE</td><td>Oui</td><td>Non</td></tr><tr><td>Vitesse sur une grosse table</td><td>Lent</td><td>Très rapide</td></tr>
+<tr><td>Triggers</td><td>Oui</td><td>Non</td></tr><tr><td>IDENTITY remis à zéro</td><td>Non</td><td>Oui</td></tr>
+<tr><td>Annulable dans une transaction</td><td>Oui</td><td>Oui (en SQL Server)</td></tr><tr><td>Table référencée par une clé étrangère</td><td>Possible</td><td>Interdit</td></tr></table>
+<p><b>Le piège d'entretien :</b> beaucoup pensent que TRUNCATE ne peut pas être annulé. En SQL Server, il peut l'être, à l'intérieur d'une transaction (BEGIN TRAN … ROLLBACK).</p>
+<div class="cta">🎓 Pour aller plus loin : <a href="https://cours.eloaformation.com/7b4e4f66-24c2-4b7c-93da-18dff662b4c4">Masterclass SQL Server 2022 (30 h)</a><br>💪 Entraîne-toi : <a href="https://exercices.eloaformation.com">exercices SQL gratuits</a></div>
+</main></body></html>
